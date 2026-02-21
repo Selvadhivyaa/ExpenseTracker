@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExpenseIQ — Smart Expense Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: #2a2a3a;
+    --accent: #00e5a0;
+    --accent2: #7b5ea7;
+    --accent3: #e5a000;
+    --red: #ff4d6d;
+    --text: #eeeef5;
+    --muted: #6b6b80;
+    --food: #ff7c48;
+    --travel: #48b4ff;
+    --office: #a78bfa;
+    --health: #34d399;
+    --shopping: #f472b6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0;
+    width: 72px;
+    height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0;
+    z-index: 100;
+    gap: 8px;
+  }
+
+  .logo {
+    width: 40px; height: 40px;
+    background: var(--accent);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: #000;
+    margin-bottom: 20px;
+  }
+
+  .nav-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--muted);
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .nav-icon:hover { background: var(--surface2); color: var(--text); }
+  .nav-icon.active { background: rgba(0,229,160,0.12); color: var(--accent); }
+
+  .nav-icon .tooltip {
+    position: absolute;
+    left: 56px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .nav-icon:hover .tooltip { opacity: 1; }
+
+  .sidebar-bottom { margin-top: auto; }
+
+  /* MAIN */
+  .main {
+    margin-left: 72px;
+    padding: 32px;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .header-left h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .header-left p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 4px;
+  }
+
+  .header-right { display: flex; gap: 12px; align-items: center; }
+
+  .btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+  }
+  .btn-primary:hover { background: #00ffb3; transform: translateY(-1px); }
+
+  /* UPLOAD AREA */
+  .upload-zone {
+    background: var(--surface);
+    border: 2px dashed var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    text-align: center;
+    margin-bottom: 28px;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s 0.1s ease both;
+  }
+
+  .upload-zone:hover {
+    border-color: var(--accent);
+    background: rgba(0,229,160,0.04);
+  }
+
+  .upload-zone.processing {
+    border-color: var(--accent);
+    animation: pulse-border 1.5s infinite;
+  }
+
+  @keyframes pulse-border {
+    0%, 100% { border-color: var(--accent); box-shadow: 0 0 0 0 rgba(0,229,160,0.3); }
+    50% { border-color: var(--accent); box-shadow: 0 0 0 8px rgba(0,229,160,0); }
+  }
+
+  .upload-content { position: relative; z-index: 1; }
+
+  .upload-icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .upload-zone h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .upload-zone p {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .upload-tags {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 16px;
+  }
+
+  .tag {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  .tag-green { background: rgba(0,229,160,0.1); color: var(--accent); border: 1px solid rgba(0,229,160,0.2); }
+  .tag-purple { background: rgba(123,94,167,0.15); color: #a78bfa; border: 1px solid rgba(123,94,167,0.2); }
+
+  /* PROCESSING OVERLAY */
+  .processing-bar {
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 3px;
+    background: var(--accent);
+    width: 0%;
+    transition: width 2.5s ease;
+    border-radius: 0 0 18px 18px;
+  }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .stat-card:nth-child(1) { animation-delay: 0.15s; }
+  .stat-card:nth-child(2) { animation-delay: 0.2s; }
+  .stat-card:nth-child(3) { animation-delay: 0.25s; }
+  .stat-card:nth-child(4) { animation-delay: 0.3s; }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    opacity: 0.06;
+    transform: translate(20px, -20px);
+  }
+
+  .stat-card.green::before { background: var(--accent); }
+  .stat-card.red::before { background: var(--red); }
+  .stat-card.purple::before { background: var(--accent2); }
+  .stat-card.yellow::before { background: var(--accent3); }
+
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    margin: 8px 0 4px;
+    letter-spacing: -1px;
+  }
+
+  .stat-value.green { color: var(--accent); }
+  .stat-value.red { color: var(--red); }
+  .stat-value.purple { color: #a78bfa; }
+  .stat-value.yellow { color: var(--accent3); }
+
+  .stat-delta {
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .delta-up { color: var(--accent); }
+  .delta-down { color: var(--red); }
+
+  /* BOTTOM GRID */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+  }
+
+  /* TABLE */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    animation: fadeUp 0.5s 0.35s ease both;
+  }
+
+  .card-header {
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 3px;
+  }
+
+  .filter-tab {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.2s;
+    border: none;
+    background: none;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .filter-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    padding: 12px 24px;
+    text-align: left;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 500;
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 14px 24px;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.2s;
+  }
+
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  tr:last-child td { border-bottom: none; }
+
+  .merchant-cell { display: flex; align-items: center; gap: 12px; }
+
+  .merchant-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .merchant-name { font-weight: 500; font-size: 13px; }
+  .merchant-date { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .cat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  .cat-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+  .amount-cell {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .ocr-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    color: var(--accent);
+    background: rgba(0,229,160,0.08);
+    padding: 2px 8px;
+    border-radius: 20px;
+    border: 1px solid rgba(0,229,160,0.15);
+  }
+
+  /* SIDE PANEL */
+  .side-panel { display: flex; flex-direction: column; gap: 16px; }
+
+  .panel-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .panel-card:nth-child(1) { animation-delay: 0.4s; }
+  .panel-card:nth-child(2) { animation-delay: 0.45s; }
+
+  /* DONUT CHART */
+  .donut-wrap {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .donut-svg { width: 160px; height: 160px; }
+
+  .donut-center {
+    position: relative;
+    width: 160px; height: 160px;
+    margin-bottom: 20px;
+  }
+
+  .donut-label {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  .donut-label-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .donut-label-sub {
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .legend { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+  }
+
+  .legend-left { display: flex; align-items: center; gap: 8px; }
+
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  .legend-bar-wrap {
+    flex: 1;
+    height: 3px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    margin: 0 12px;
+    overflow: hidden;
+  }
+
+  .legend-bar { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+  .legend-pct { color: var(--muted); font-size: 10px; }
+
+  /* RECENT OCR */
+  .ocr-list { padding: 8px 0; }
+
+  .ocr-item {
+    padding: 12px 20px;
+    display: flex;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+
+  .ocr-item:hover { background: rgba(255,255,255,0.02); }
+  .ocr-item:last-child { border-bottom: none; }
+
+  .ocr-thumb {
+    width: 44px; height: 44px;
+    background: var(--surface2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+
+  .ocr-info { flex: 1; min-width: 0; }
+  .ocr-name { font-size: 12px; font-weight: 500; }
+  .ocr-meta { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+  .ocr-right { text-align: right; }
+  .ocr-amount { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; }
+  .ocr-status {
+    font-size: 9px;
+    margin-top: 4px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    display: inline-block;
+  }
+  .status-done { background: rgba(0,229,160,0.1); color: var(--accent); }
+  .status-proc { background: rgba(229,160,0,0.1); color: var(--accent3); }
+
+  /* TEXTRACT BADGE */
+  .textract-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, rgba(123,94,167,0.15), rgba(0,229,160,0.08));
+    border: 1px solid rgba(123,94,167,0.3);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 11px;
+    color: #c4b5fd;
+  }
+
+  .textract-badge .dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: blink 1.5s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SEARCH */
+  .search-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    outline: none;
+    width: 180px;
+    transition: all 0.2s;
+  }
+  .search-input:focus { border-color: var(--accent); width: 220px; }
+  .search-input::placeholder { color: var(--muted); }
+
+  /* TREND LINE (mini sparkline) */
+  .sparkline { display: flex; align-items: flex-end; gap: 3px; height: 28px; }
+  .spark-bar {
+    width: 6px;
+    border-radius: 2px;
+    background: rgba(0,229,160,0.4);
+    transition: background 0.2s;
+  }
+  .spark-bar:last-child { background: var(--accent); }
+  .spark-bar:hover { background: var(--accent); }
+
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #000;
+    font-family: 'Syne', sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">EQ</div>
+  <div class="nav-icon active">📊 <span class="tooltip">Dashboard</span></div>
+  <div class="nav-icon">🧾 <span class="tooltip">Receipts</span></div>
+  <div class="nav-icon">📁 <span class="tooltip">Categories</span></div>
+  <div class="nav-icon">📈 <span class="tooltip">Reports</span></div>
+  <div class="nav-icon">🔗 <span class="tooltip">Integrations</span></div>
+  <div class="sidebar-bottom">
+    <div class="nav-icon">⚙️ <span class="tooltip">Settings</span></div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h1>Expense Dashboard</h1>
+      <p>Feb 2026 · AWS Amplify + Amazon Textract</p>
+    </div>
+    <div class="header-right">
+      <div class="textract-badge">
+        <span class="dot"></span>
+        Textract OCR Active
+      </div>
+      <input class="search-input" type="text" placeholder="Search expenses...">
+      <button class="btn btn-ghost">Export CSV</button>
+      <button class="btn btn-primary" onclick="triggerUpload()">+ Upload Receipt</button>
+      <div class="avatar">JD</div>
+    </div>
+  </div>
+
+  <!-- UPLOAD ZONE -->
+  <div class="upload-zone" id="uploadZone" onclick="triggerUpload()">
+    <div class="upload-content">
+      <span class="upload-icon" id="uploadIcon">📷</span>
+      <h3 id="uploadTitle">Drop receipt here or click to upload</h3>
+      <p id="uploadSub">PNG, JPG, PDF supported · Auto-categorized by Textract OCR</p>
+      <div class="upload-tags">
+        <span class="tag tag-green">✦ Amazon Textract</span>
+        <span class="tag tag-purple">✦ Auto-Categorization</span>
+        <span class="tag tag-green">✦ AWS Amplify Storage</span>
+      </div>
+    </div>
+    <div class="processing-bar" id="procBar"></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card green">
+      <div class="stat-label">Total This Month</div>
+      <div class="stat-value green">$4,832</div>
+      <div class="stat-delta delta-down">↑ 12% vs last month</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Largest Expense</div>
+      <div class="stat-value red">$890</div>
+      <div class="stat-delta" style="color:var(--muted)">Marriott Hotels · Travel</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-label">Receipts Scanned</div>
+      <div class="stat-value purple">47</div>
+      <div class="stat-delta delta-up">↑ 8 new this week</div>
+    </div>
+    <div class="stat-card yellow">
+      <div class="stat-label">OCR Accuracy</div>
+      <div class="stat-value yellow">98.4%</div>
+      <div class="stat-delta delta-up">↑ 0.3% improvement</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM GRID -->
+  <div class="bottom-grid">
+
+    <!-- TRANSACTIONS TABLE -->
+    <div class="table-card">
+      <div class="card-header">
+        <div class="card-title">Recent Transactions</div>
+        <div class="filter-tabs">
+          <button class="filter-tab active">All</button>
+          <button class="filter-tab" onclick="setFilter(this)">Food</button>
+          <button class="filter-tab" onclick="setFilter(this)">Travel</button>
+          <button class="filter-tab" onclick="setFilter(this)">Office</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Merchant</th>
+            <th>Category</th>
+            <th>Source</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="merchant-cell">
+                <div class="merchant-icon" style="background:rgba(255,124,72,0.12)">🍔</div>
+                <div>
+                  <div class="merchant-name">Shake Shack</div>
+                  <div class="merchant-date">Feb 19, 2026</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="cat-badge" style="background:rgba(255,124,72,0.1);color:#ff7c48"><span class="cat-dot" style="background:#ff7c48"></span>Food & Dining</span></td>
+            <td><span class="ocr-badge">📷 Textract</span></td>
+            <td><span class="amount-cell" style="color:var(--text)">$24.80</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="merchant-cell">
+                <div class="merchant-icon" style="background:rgba(72,180,255,0.12)">✈️</div>
+                <div>
+                  <div class="merchant-name">Delta Airlines</div>
+                  <div class="merchant-date">Feb 18, 2026</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="cat-badge" style="background:rgba(72,180,255,0.1);color:#48b4ff"><span class="cat-dot" style="background:#48b4ff"></span>Travel</span></td>
+            <td><span class="ocr-badge">📷 Textract</span></td>
+            <td><span class="amount-cell" style="color:var(--text)">$420.00</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="merchant-cell">
+                <div class="merchant-icon" style="background:rgba(167,139,250,0.12)">💻</div>
+                <div>
+                  <div class="merchant-name">Amazon Web Services</div>
+                  <div class="merchant-date">Feb 17, 2026</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="cat-badge" style="background:rgba(167,139,250,0.1);color:#a78bfa"><span class="cat-dot" style="background:#a78bfa"></span>Software</span></td>
+            <td><span style="font-size:10px;color:var(--muted)">Auto-import</span></td>
+            <td><span class="amount-cell" style="color:var(--text)">$215.40</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="merchant-cell">
+                <div class="merchant-icon" style="background:rgba(52,211,153,0.12)">💊</div>
+                <div>
+                  <div class="merchant-name">CVS Pharmacy</div>
+                  <div class="merchant-date">Feb 16, 2026</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="cat-badge" style="background:rgba(52,211,153,0.1);color:#34d399"><span class="cat-dot" style="background:#34d399"></span>Health</span></td>
+            <td><span class="ocr-badge">📷 Textract</span></td>
+            <td><span class="amount-cell" style="color:var(--text)">$38.50</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="merchant-cell">
+                <div class="merchant-icon" style="background:rgba(229,160,0,0.12)">🏨</div>
+                <div>
+                  <div class="merchant-name">Marriott Hotels</div>
+                  <div class="merchant-date">Feb 15, 2026</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="cat-badge" style="background:rgba(72,180,255,0.1);color:#48b4ff"><span class="cat-dot" style="background:#48b4ff"></span>Travel</span></td>
+            <td><span class="ocr-badge">📷 Textract</span></td>
+            <td><span class="amount-cell" style="color:var(--red)">$890.00</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="merchant-cell">
+                <div class="merchant-icon" style="background:rgba(244,114,182,0.12)">🛍️</div>
+                <div>
+                  <div class="merchant-name">Apple Store</div>
+                  <div class="merchant-date">Feb 14, 2026</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="cat-badge" style="background:rgba(244,114,182,0.1);color:#f472b6"><span class="cat-dot" style="background:#f472b6"></span>Shopping</span></td>
+            <td><span class="ocr-badge">📷 Textract</span></td>
+            <td><span class="amount-cell" style="color:var(--text)">$329.00</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SIDE PANELS -->
+    <div class="side-panel">
+
+      <!-- DONUT CHART -->
+      <div class="panel-card">
+        <div class="card-header">
+          <div class="card-title">By Category</div>
+          <span style="font-size:11px;color:var(--muted)">This month</span>
+        </div>
+        <div class="donut-wrap">
+          <div class="donut-center">
+            <svg class="donut-svg" viewBox="0 0 160 160">
+              <!-- Travel 35% -->
+              <circle cx="80" cy="80" r="58" fill="none" stroke="#48b4ff" stroke-width="18"
+                stroke-dasharray="127.2 236.3" stroke-dashoffset="59" stroke-linecap="round"/>
+              <!-- Food 22% -->
+              <circle cx="80" cy="80" r="58" fill="none" stroke="#ff7c48" stroke-width="18"
+                stroke-dasharray="79.8 283.7" stroke-dashoffset="-68.2" stroke-linecap="round"/>
+              <!-- Software 18% -->
+              <circle cx="80" cy="80" r="58" fill="none" stroke="#a78bfa" stroke-width="18"
+                stroke-dasharray="65.3 298.2" stroke-dashoffset="-148.0" stroke-linecap="round"/>
+              <!-- Shopping 15% -->
+              <circle cx="80" cy="80" r="58" fill="none" stroke="#f472b6" stroke-width="18"
+                stroke-dasharray="54.4 309.1" stroke-dashoffset="-213.3" stroke-linecap="round"/>
+              <!-- Health 10% -->
+              <circle cx="80" cy="80" r="58" fill="none" stroke="#34d399" stroke-width="18"
+                stroke-dasharray="36.3 327.2" stroke-dashoffset="-267.7" stroke-linecap="round"/>
+              <circle cx="80" cy="80" r="46" fill="#111118"/>
+            </svg>
+            <div class="donut-label">
+              <div class="donut-label-value">$4,832</div>
+              <div class="donut-label-sub">total</div>
+            </div>
+          </div>
+
+          <div class="legend">
+            <div class="legend-item">
+              <div class="legend-left"><span class="legend-dot" style="background:#48b4ff"></span>Travel</div>
+              <div class="legend-bar-wrap"><div class="legend-bar" style="width:35%;background:#48b4ff"></div></div>
+              <span class="legend-pct">35%</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-left"><span class="legend-dot" style="background:#ff7c48"></span>Food</div>
+              <div class="legend-bar-wrap"><div class="legend-bar" style="width:22%;background:#ff7c48"></div></div>
+              <span class="legend-pct">22%</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-left"><span class="legend-dot" style="background:#a78bfa"></span>Software</div>
+              <div class="legend-bar-wrap"><div class="legend-bar" style="width:18%;background:#a78bfa"></div></div>
+              <span class="legend-pct">18%</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-left"><span class="legend-dot" style="background:#f472b6"></span>Shopping</div>
+              <div class="legend-bar-wrap"><div class="legend-bar" style="width:15%;background:#f472b6"></div></div>
+              <span class="legend-pct">15%</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-left"><span class="legend-dot" style="background:#34d399"></span>Health</div>
+              <div class="legend-bar-wrap"><div class="legend-bar" style="width:10%;background:#34d399"></div></div>
+              <span class="legend-pct">10%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT OCR SCANS -->
+      <div class="panel-card">
+        <div class="card-header">
+          <div class="card-title">Recent OCR Scans</div>
+          <span class="ocr-badge">Textract Live</span>
+        </div>
+        <div class="ocr-list">
+          <div class="ocr-item">
+            <div class="ocr-thumb">🧾</div>
+            <div class="ocr-info">
+              <div class="ocr-name">whole_foods_receipt.jpg</div>
+              <div class="ocr-meta">Food · 3 line items extracted</div>
+            </div>
+            <div class="ocr-right">
+              <div class="ocr-amount">$62.40</div>
+              <div class="ocr-status status-done">✓ Done</div>
+            </div>
+          </div>
+          <div class="ocr-item">
+            <div class="ocr-thumb">📄</div>
+            <div class="ocr-info">
+              <div class="ocr-name">uber_invoice.pdf</div>
+              <div class="ocr-meta">Travel · Processing...</div>
+            </div>
+            <div class="ocr-right">
+              <div class="ocr-amount">$18.90</div>
+              <div class="ocr-status status-proc">⏳ OCR</div>
+            </div>
+          </div>
+          <div class="ocr-item">
+            <div class="ocr-thumb">🧾</div>
+            <div class="ocr-info">
+              <div class="ocr-name">starbucks_jan31.png</div>
+              <div class="ocr-meta">Food · 1 line item extracted</div>
+            </div>
+            <div class="ocr-right">
+              <div class="ocr-amount">$7.20</div>
+              <div class="ocr-status status-done">✓ Done</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script>
+  function triggerUpload() {
+    const zone = document.getElementById('uploadZone');
+    const bar = document.getElementById('procBar');
+    const icon = document.getElementById('uploadIcon');
+    const title = document.getElementById('uploadTitle');
+    const sub = document.getElementById('uploadSub');
+
+    zone.classList.add('processing');
+    icon.textContent = '⚡';
+    title.textContent = 'Uploading to S3 via Amplify Storage...';
+    sub.textContent = 'Sending to Amazon Textract for OCR analysis';
+    bar.style.width = '0%';
+    setTimeout(() => bar.style.width = '45%', 100);
+
+    setTimeout(() => {
+      title.textContent = 'Textract analyzing receipt fields...';
+      sub.textContent = 'Extracting merchant, date, line items & totals';
+      bar.style.width = '75%';
+    }, 1200);
+
+    setTimeout(() => {
+      title.textContent = 'Auto-categorizing & saving to DynamoDB...';
+      sub.textContent = 'Category: Food & Dining detected with 97% confidence';
+      bar.style.width = '95%';
+    }, 2200);
+
+    setTimeout(() => {
+      zone.classList.remove('processing');
+      bar.style.width = '0%';
+      icon.textContent = '✅';
+      title.textContent = 'Receipt processed successfully!';
+      sub.textContent = '$24.80 · Shake Shack · Food & Dining · 98.2% OCR confidence';
+
+      setTimeout(() => {
+        icon.textContent = '📷';
+        title.textContent = 'Drop receipt here or click to upload';
+        sub.textContent = 'PNG, JPG, PDF supported · Auto-categorized by Textract OCR';
+      }, 3000);
+    }, 3200);
+  }
+
+  function setFilter(el) {
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // Drag over effect
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => {
+    e.preventDefault();
+    zone.style.borderColor = 'var(--accent)';
+    zone.style.background = 'rgba(0,229,160,0.06)';
+  });
+  zone.addEventListener('dragleave', () => {
+    zone.style.borderColor = 'var(--border)';
+    zone.style.background = 'var(--surface)';
+  });
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.style.borderColor = 'var(--border)';
+    zone.style.background = 'var(--surface)';
+    triggerUpload();
+  });
+</script>
+</body>
+</html>
